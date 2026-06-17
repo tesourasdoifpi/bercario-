@@ -1,0 +1,66 @@
+CREATE TABLE mae (
+    cpf CHAR(11) NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    endereco VARCHAR(200) NOT NULL,
+    telefone VARCHAR(20) NOT NULL,
+    data_nascimento DATE NOT NULL,
+
+    CONSTRAINT pk_mae PRIMARY KEY (cpf)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+
+#############
+
+CREATE TABLE especialidade (
+    codigo INT NOT NULL AUTO_INCREMENT,
+    descricao VARCHAR(100) NOT NULL,
+
+    CONSTRAINT pk_especialidade PRIMARY KEY (codigo)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+##############
+
+CREATE TABLE medico (
+    crm VARCHAR(20) NOT NULL,
+    cpf CHAR(11) NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    telefone VARCHAR(20) NOT NULL,
+    codigo_especialidade INT NOT NULL,
+
+    CONSTRAINT pk_medico PRIMARY KEY (crm),
+
+    CONSTRAINT uk_medico_cpf UNIQUE (cpf),
+
+    CONSTRAINT fk_medico_especialidade
+        FOREIGN KEY (codigo_especialidade)
+        REFERENCES especialidade(codigo)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+
+#################
+
+CREATE TABLE bebe (
+    numero_registro INT NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    data_nascimento DATE NOT NULL,
+    peso DECIMAL(5,3) NOT NULL,
+    altura DECIMAL(5,2) NOT NULL,
+    cpf_mae CHAR(11) NOT NULL,
+    crm_medico VARCHAR(20) NOT NULL,
+
+    CONSTRAINT pk_bebe PRIMARY KEY (numero_registro),
+
+    CONSTRAINT fk_bebe_mae
+        FOREIGN KEY (cpf_mae)
+        REFERENCES mae(cpf)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_bebe_medico
+        FOREIGN KEY (crm_medico)
+        REFERENCES medico(crm)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
